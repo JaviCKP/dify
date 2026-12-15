@@ -989,6 +989,86 @@ describe('Combobox wrappers', () => {
       await userEvent.keyboard('{Enter}')
       await expect.element(input).toHaveValue('Website crawler')
     })
+
+    it('propagates input group size to child parts and preserves caller className overrides', async () => {
+      const screen = await render(
+        <div className="grid gap-3">
+          <Combobox items={dataSourceOptions} defaultValue={dataSourceOptions[0]}>
+            <ComboboxInputGroup size="sm">
+              <ComboboxInput aria-label="Small combobox" />
+              <ComboboxClear aria-label="Clear small combobox" />
+              <ComboboxInputTrigger aria-label="Open small combobox" />
+            </ComboboxInputGroup>
+          </Combobox>
+          <Combobox items={dataSourceOptions} defaultValue={dataSourceOptions[0]}>
+            <ComboboxInputGroup>
+              <ComboboxInput aria-label="Medium combobox" />
+              <ComboboxClear aria-label="Clear medium combobox" />
+              <ComboboxInputTrigger aria-label="Open medium combobox" />
+            </ComboboxInputGroup>
+          </Combobox>
+          <Combobox items={dataSourceOptions} defaultValue={dataSourceOptions[0]}>
+            <ComboboxInputGroup size="lg">
+              <ComboboxInput aria-label="Large combobox" />
+              <ComboboxClear aria-label="Clear large combobox" />
+              <ComboboxInputTrigger aria-label="Open large combobox" />
+            </ComboboxInputGroup>
+          </Combobox>
+          <Combobox items={dataSourceOptions} defaultValue={dataSourceOptions[0]}>
+            <ComboboxInputGroup size="sm">
+              <ComboboxInput aria-label="Overridden combobox" className="py-3" />
+              <ComboboxClear aria-label="Clear overridden combobox" className="size-8" />
+              <ComboboxInputTrigger aria-label="Open overridden combobox" className="size-8" />
+            </ComboboxInputGroup>
+          </Combobox>
+        </div>,
+      )
+
+      const smInputStyle = getComputedStyle(
+        screen.getByRole('combobox', { name: 'Small combobox' }).element(),
+      )
+      const mdInputStyle = getComputedStyle(
+        screen.getByRole('combobox', { name: 'Medium combobox' }).element(),
+      )
+      const lgInputStyle = getComputedStyle(
+        screen.getByRole('combobox', { name: 'Large combobox' }).element(),
+      )
+      expect(smInputStyle.paddingTop).toBe('3px')
+      expect(mdInputStyle.paddingTop).toBe('7px')
+      expect(lgInputStyle.paddingTop).toBe('7px')
+      expect(Number.parseFloat(mdInputStyle.fontSize)).toBeGreaterThan(
+        Number.parseFloat(smInputStyle.fontSize),
+      )
+      expect(Number.parseFloat(lgInputStyle.fontSize)).toBeGreaterThan(
+        Number.parseFloat(mdInputStyle.fontSize),
+      )
+
+      for (const name of ['Clear small combobox', 'Open small combobox']) {
+        const style = getComputedStyle(screen.getByRole('button', { name }).element())
+        expect(style.width).toBe('16px')
+        expect(style.height).toBe('16px')
+      }
+      for (const name of [
+        'Clear medium combobox',
+        'Open medium combobox',
+        'Clear large combobox',
+        'Open large combobox',
+      ]) {
+        const style = getComputedStyle(screen.getByRole('button', { name }).element())
+        expect(style.width).toBe('20px')
+        expect(style.height).toBe('20px')
+      }
+
+      expect(
+        getComputedStyle(screen.getByRole('combobox', { name: 'Overridden combobox' }).element())
+          .paddingTop,
+      ).toBe('12px')
+      for (const name of ['Clear overridden combobox', 'Open overridden combobox']) {
+        const style = getComputedStyle(screen.getByRole('button', { name }).element())
+        expect(style.width).toBe('32px')
+        expect(style.height).toBe('32px')
+      }
+    })
   })
 
   describe('accessibility', () => {

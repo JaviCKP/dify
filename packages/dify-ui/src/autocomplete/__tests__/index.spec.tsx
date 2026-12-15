@@ -432,6 +432,87 @@ describe('Autocomplete wrappers', () => {
         .element(screen.getByRole('option', { name: 'dataset' }))
         .toHaveAttribute('data-highlighted')
     })
+
+    it('propagates input group size to child parts and preserves caller className overrides', async () => {
+      const screen = await render(
+        <div className="grid gap-3">
+          <Autocomplete items={['workflow']} defaultValue="workflow">
+            <AutocompleteInputGroup size="sm">
+              <AutocompleteInput aria-label="Small autocomplete" />
+              <AutocompleteClear aria-label="Clear small autocomplete" />
+              <AutocompleteTrigger aria-label="Open small autocomplete" />
+            </AutocompleteInputGroup>
+          </Autocomplete>
+          <Autocomplete items={['workflow']} defaultValue="workflow">
+            <AutocompleteInputGroup>
+              <AutocompleteInput aria-label="Medium autocomplete" />
+              <AutocompleteClear aria-label="Clear medium autocomplete" />
+              <AutocompleteTrigger aria-label="Open medium autocomplete" />
+            </AutocompleteInputGroup>
+          </Autocomplete>
+          <Autocomplete items={['workflow']} defaultValue="workflow">
+            <AutocompleteInputGroup size="lg">
+              <AutocompleteInput aria-label="Large autocomplete" />
+              <AutocompleteClear aria-label="Clear large autocomplete" />
+              <AutocompleteTrigger aria-label="Open large autocomplete" />
+            </AutocompleteInputGroup>
+          </Autocomplete>
+          <Autocomplete items={['workflow']} defaultValue="workflow">
+            <AutocompleteInputGroup size="sm">
+              <AutocompleteInput aria-label="Overridden autocomplete" className="py-3" />
+              <AutocompleteClear aria-label="Clear overridden autocomplete" className="size-8" />
+              <AutocompleteTrigger aria-label="Open overridden autocomplete" className="size-8" />
+            </AutocompleteInputGroup>
+          </Autocomplete>
+        </div>,
+      )
+
+      const smInputStyle = getComputedStyle(
+        screen.getByRole('combobox', { name: 'Small autocomplete' }).element(),
+      )
+      const mdInputStyle = getComputedStyle(
+        screen.getByRole('combobox', { name: 'Medium autocomplete' }).element(),
+      )
+      const lgInputStyle = getComputedStyle(
+        screen.getByRole('combobox', { name: 'Large autocomplete' }).element(),
+      )
+      expect(smInputStyle.paddingTop).toBe('3px')
+      expect(mdInputStyle.paddingTop).toBe('7px')
+      expect(lgInputStyle.paddingTop).toBe('7px')
+      expect(Number.parseFloat(mdInputStyle.fontSize)).toBeGreaterThan(
+        Number.parseFloat(smInputStyle.fontSize),
+      )
+      expect(Number.parseFloat(lgInputStyle.fontSize)).toBeGreaterThan(
+        Number.parseFloat(mdInputStyle.fontSize),
+      )
+
+      for (const name of ['Clear small autocomplete', 'Open small autocomplete']) {
+        const style = getComputedStyle(screen.getByRole('button', { name }).element())
+        expect(style.width).toBe('16px')
+        expect(style.height).toBe('16px')
+      }
+      for (const name of [
+        'Clear medium autocomplete',
+        'Open medium autocomplete',
+        'Clear large autocomplete',
+        'Open large autocomplete',
+      ]) {
+        const style = getComputedStyle(screen.getByRole('button', { name }).element())
+        expect(style.width).toBe('20px')
+        expect(style.height).toBe('20px')
+      }
+
+      expect(
+        getComputedStyle(
+          screen.getByRole('combobox', { name: 'Overridden autocomplete' }).element(),
+        ).paddingTop,
+      ).toBe('12px')
+      for (const name of ['Clear overridden autocomplete', 'Open overridden autocomplete']) {
+        const style = getComputedStyle(screen.getByRole('button', { name }).element())
+        expect(style.width).toBe('32px')
+        expect(style.height).toBe('32px')
+      }
+    })
   })
 
   describe('accessibility', () => {

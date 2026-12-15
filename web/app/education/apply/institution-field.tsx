@@ -109,7 +109,6 @@ const InstitutionField = ({ value, onValueChange }: InstitutionFieldProps) => {
         <AutocompleteInputGroup size="lg">
           <AutocompleteInput
             id={inputId}
-            size="lg"
             placeholder={t(($) => $['form.schoolName.placeholder'], { ns: 'education' })}
           />
         </AutocompleteInputGroup>

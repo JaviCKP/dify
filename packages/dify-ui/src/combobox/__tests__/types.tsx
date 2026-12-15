@@ -53,21 +53,25 @@ export function comboboxVariantTypeContracts(optionalSize?: 'sm' | 'md' | 'lg') 
   const validSizes = (
     <React.Fragment>
       <ComboboxInputGroup size={undefined} />
-      <ComboboxInput size={optionalSize} />
-      <ComboboxClear size={undefined} />
-      <ComboboxInputTrigger size={optionalSize} />
+      <ComboboxInputGroup size={optionalSize}>
+        <ComboboxInput />
+        <ComboboxClear />
+        <ComboboxInputTrigger />
+      </ComboboxInputGroup>
     </React.Fragment>
   )
   // @ts-expect-error ComboboxInputGroup size does not accept null.
   const inputGroup = <ComboboxInputGroup size={null} />
-  // @ts-expect-error ComboboxInput size does not accept null.
-  const input = <ComboboxInput size={null} />
-  // @ts-expect-error ComboboxClear size does not accept null.
-  const clear = <ComboboxClear size={null} />
-  // @ts-expect-error ComboboxInputTrigger size does not accept null.
-  const trigger = <ComboboxInputTrigger size={null} />
+  // @ts-expect-error ComboboxInput inherits size from ComboboxInputGroup.
+  const input = <ComboboxInput size="lg" />
+  // @ts-expect-error ComboboxInput omits the native numeric HTML input size attribute.
+  const numericInput = <ComboboxInput size={10} />
+  // @ts-expect-error ComboboxClear inherits size from ComboboxInputGroup.
+  const clear = <ComboboxClear size="lg" />
+  // @ts-expect-error ComboboxInputTrigger inherits size from ComboboxInputGroup.
+  const trigger = <ComboboxInputTrigger size="lg" />
 
-  return { validSizes, inputGroup, input, clear, trigger }
+  return { validSizes, inputGroup, input, numericInput, clear, trigger }
 }
 
 export function comboboxSingleAndMultipleContracts(

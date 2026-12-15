@@ -167,10 +167,10 @@ describe('NumberField wrapper', () => {
           <span id="decrement-label">Decrement from label</span>
           <NumberField defaultValue={8}>
             <NumberFieldGroup size="md">
-              <NumberFieldInput aria-label="Amount" size="md" />
+              <NumberFieldInput aria-label="Amount" />
               <NumberFieldControls>
-                <NumberFieldIncrement aria-labelledby="increment-label" size="md" />
-                <NumberFieldDecrement aria-labelledby="decrement-label" size="md" />
+                <NumberFieldIncrement aria-labelledby="increment-label" />
+                <NumberFieldDecrement aria-labelledby="decrement-label" />
               </NumberFieldControls>
             </NumberFieldGroup>
           </NumberField>
@@ -183,6 +183,97 @@ describe('NumberField wrapper', () => {
       await expect
         .element(screen.getByRole('button', { name: 'Decrement from label' }))
         .not.toHaveAttribute('aria-label')
+    })
+  })
+
+  describe('Group size propagation', () => {
+    it('propagates group size to child parts and preserves caller className overrides', async () => {
+      const screen = await render(
+        <div className="grid gap-3">
+          <NumberField defaultValue={8}>
+            <NumberFieldGroup>
+              <NumberFieldInput aria-label="Medium amount" />
+              <NumberFieldUnit data-testid="md-unit">ms</NumberFieldUnit>
+              <NumberFieldControls>
+                <NumberFieldIncrement aria-label="Increment medium" />
+                <NumberFieldDecrement aria-label="Decrement medium" />
+              </NumberFieldControls>
+            </NumberFieldGroup>
+          </NumberField>
+          <NumberField defaultValue={8}>
+            <NumberFieldGroup size="lg">
+              <NumberFieldInput aria-label="Large amount" />
+              <NumberFieldUnit data-testid="lg-unit">ms</NumberFieldUnit>
+              <NumberFieldControls>
+                <NumberFieldIncrement aria-label="Increment large" />
+                <NumberFieldDecrement aria-label="Decrement large" />
+              </NumberFieldControls>
+            </NumberFieldGroup>
+          </NumberField>
+          <NumberField defaultValue={8}>
+            <NumberFieldGroup size="lg">
+              <NumberFieldInput aria-label="Overridden amount" className="px-6" />
+              <NumberFieldUnit data-testid="overridden-unit" className="pe-6">
+                ms
+              </NumberFieldUnit>
+              <NumberFieldControls>
+                <NumberFieldIncrement aria-label="Increment overridden" className="pt-3" />
+                <NumberFieldDecrement aria-label="Decrement overridden" className="pb-3" />
+              </NumberFieldControls>
+            </NumberFieldGroup>
+          </NumberField>
+        </div>,
+      )
+
+      const mdInputStyle = getComputedStyle(
+        screen.getByRole('textbox', { name: 'Medium amount' }).element(),
+      )
+      const lgInputStyle = getComputedStyle(
+        screen.getByRole('textbox', { name: 'Large amount' }).element(),
+      )
+      expect(mdInputStyle.paddingLeft).toBe('12px')
+      expect(lgInputStyle.paddingLeft).toBe('16px')
+      expect(Number.parseFloat(lgInputStyle.fontSize)).toBeGreaterThan(
+        Number.parseFloat(mdInputStyle.fontSize),
+      )
+
+      expect(getComputedStyle(screen.getByTestId('md-unit').element()).paddingInlineEnd).toBe('8px')
+      expect(getComputedStyle(screen.getByTestId('lg-unit').element()).paddingInlineEnd).toBe(
+        '10px',
+      )
+
+      expect(
+        getComputedStyle(screen.getByRole('button', { name: 'Increment medium' }).element())
+          .paddingTop,
+      ).toBe('3px')
+      expect(
+        getComputedStyle(screen.getByRole('button', { name: 'Increment large' }).element())
+          .paddingTop,
+      ).toBe('5px')
+      expect(
+        getComputedStyle(screen.getByRole('button', { name: 'Decrement medium' }).element())
+          .paddingBottom,
+      ).toBe('3px')
+      expect(
+        getComputedStyle(screen.getByRole('button', { name: 'Decrement large' }).element())
+          .paddingBottom,
+      ).toBe('5px')
+
+      expect(
+        getComputedStyle(screen.getByRole('textbox', { name: 'Overridden amount' }).element())
+          .paddingLeft,
+      ).toBe('24px')
+      expect(
+        getComputedStyle(screen.getByTestId('overridden-unit').element()).paddingInlineEnd,
+      ).toBe('24px')
+      expect(
+        getComputedStyle(screen.getByRole('button', { name: 'Increment overridden' }).element())
+          .paddingTop,
+      ).toBe('12px')
+      expect(
+        getComputedStyle(screen.getByRole('button', { name: 'Decrement overridden' }).element())
+          .paddingBottom,
+      ).toBe('12px')
     })
   })
 })
@@ -260,11 +351,11 @@ describe('accessibility', () => {
             <FieldLabel>Max tokens</FieldLabel>
             <NumberField defaultValue={512} min={1} max={4000} step={32}>
               <NumberFieldGroup size="lg">
-                <NumberFieldInput size="lg" />
-                <NumberFieldUnit size="lg">tokens</NumberFieldUnit>
+                <NumberFieldInput />
+                <NumberFieldUnit>tokens</NumberFieldUnit>
                 <NumberFieldControls>
-                  <NumberFieldIncrement size="lg" />
-                  <NumberFieldDecrement size="lg" />
+                  <NumberFieldIncrement />
+                  <NumberFieldDecrement />
                 </NumberFieldControls>
               </NumberFieldGroup>
             </NumberField>

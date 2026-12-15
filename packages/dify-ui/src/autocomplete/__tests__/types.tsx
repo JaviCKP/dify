@@ -50,21 +50,25 @@ export function autocompleteVariantTypeContracts(optionalSize?: 'sm' | 'md' | 'l
   const validSizes = (
     <React.Fragment>
       <AutocompleteInputGroup size={undefined} />
-      <AutocompleteInput size={optionalSize} />
-      <AutocompleteTrigger size={undefined} />
-      <AutocompleteClear size={optionalSize} />
+      <AutocompleteInputGroup size={optionalSize}>
+        <AutocompleteInput />
+        <AutocompleteTrigger />
+        <AutocompleteClear />
+      </AutocompleteInputGroup>
     </React.Fragment>
   )
   // @ts-expect-error AutocompleteInputGroup size does not accept null.
   const inputGroup = <AutocompleteInputGroup size={null} />
-  // @ts-expect-error AutocompleteInput size does not accept null.
-  const input = <AutocompleteInput size={null} />
-  // @ts-expect-error AutocompleteTrigger size does not accept null.
-  const trigger = <AutocompleteTrigger size={null} />
-  // @ts-expect-error AutocompleteClear size does not accept null.
-  const clear = <AutocompleteClear size={null} />
+  // @ts-expect-error AutocompleteInput inherits size from AutocompleteInputGroup.
+  const input = <AutocompleteInput size="lg" />
+  // @ts-expect-error AutocompleteInput omits the native numeric HTML input size attribute.
+  const numericInput = <AutocompleteInput size={10} />
+  // @ts-expect-error AutocompleteTrigger inherits size from AutocompleteInputGroup.
+  const trigger = <AutocompleteTrigger size="lg" />
+  // @ts-expect-error AutocompleteClear inherits size from AutocompleteInputGroup.
+  const clear = <AutocompleteClear size="lg" />
 
-  return { validSizes, inputGroup, input, trigger, clear }
+  return { validSizes, inputGroup, input, numericInput, trigger, clear }
 }
 
 function AutocompleteFilteredGroupsList() {
@@ -158,8 +162,8 @@ export function autocompleteGenericContracts() {
     // @ts-expect-error Nullish entries are not allowed when Suggestion items are expected.
     <Autocomplete<Suggestion> items={[{ value: 'workflow', label: 'Workflow' }, null]} />
   )
-  // @ts-expect-error AutocompleteInput only supports sm, md, and lg sizes.
-  const unsupportedInputSize = <AutocompleteInput size="xl" />
+  // @ts-expect-error AutocompleteInputGroup only supports sm, md, and lg sizes.
+  const unsupportedGroupSize = <AutocompleteInputGroup size="xl" />
 
   return {
     flat,
@@ -169,6 +173,6 @@ export function autocompleteGenericContracts() {
     unsupportedMultiple,
     wrongItemValue,
     nullishItems,
-    unsupportedInputSize,
+    unsupportedGroupSize,
   }
 }

@@ -1,12 +1,19 @@
 'use client'
 
-import type * as React from 'react'
+import type { TextControlGroupSize } from '../internal/form-control'
 import type { NonNullableVariantProps } from '../internal/variant-props'
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { cva } from 'class-variance-authority'
+import * as React from 'react'
 import { cn } from '../cn'
 import { focusRingClassName, insetFocusRingClassName } from '../internal/focus'
-import { formLabelClassName, textControlGroupClassName } from '../internal/form-control'
+import {
+  formLabelClassName,
+  textControlGroupClassName,
+  textControlGroupControlVariants,
+  textControlGroupInputVariants,
+  textControlGroupSizeClassNames,
+} from '../internal/form-control'
 import {
   floatingGroupLabelClassName,
   floatingItemIndicatorClassName,
@@ -137,6 +144,8 @@ function ComboboxTrigger({ className, ...props }: ComboboxTriggerProps) {
   )
 }
 
+const ComboboxInputGroupSizeContext = React.createContext<TextControlGroupSize>('md')
+
 // The group owns the horizontal padding and the gap, so an icon, the input, and the controls sit in
 // it without margins of their own, like `MenuInputGroup`. The input keeps a narrow inset so
 // its text lands where a standalone `Input` of the same size puts it.
@@ -152,15 +161,10 @@ const comboboxInputGroupVariants = cva(
   {
     variants: {
       /**
-       * The height, padding, and corner radius of the group.
-       * Pass the same size to the input and controls inside it.
+       * The size of the input group and the input and controls inside it.
        * @default 'md'
        */
-      size: {
-        sm: 'min-h-6 rounded-md px-1',
-        md: 'min-h-8 rounded-lg px-2',
-        lg: 'min-h-9 rounded-[10px] px-3',
-      },
+      size: textControlGroupSizeClassNames,
     },
     defaultVariants: {
       size: 'md',
@@ -173,99 +177,47 @@ type ComboboxInputGroupProps = BaseCombobox.InputGroup.Props &
 
 function ComboboxInputGroup({ className, size = 'md', ...props }: ComboboxInputGroupProps) {
   return (
-    <BaseCombobox.InputGroup
+    <ComboboxInputGroupSizeContext value={size}>
+      <BaseCombobox.InputGroup
+        className={(state) =>
+          cn(comboboxInputGroupVariants({ size }), resolveClassName(className, state))
+        }
+        {...props}
+      />
+    </ComboboxInputGroupSizeContext>
+  )
+}
+
+type ComboboxInputProps = Omit<BaseCombobox.Input.Props, 'size'>
+
+function ComboboxInput({ className, autoComplete = 'off', ...props }: ComboboxInputProps) {
+  const size = React.use(ComboboxInputGroupSizeContext)
+  return (
+    <BaseCombobox.Input
+      autoComplete={autoComplete}
       className={(state) =>
-        cn(comboboxInputGroupVariants({ size }), resolveClassName(className, state))
+        cn(textControlGroupInputVariants({ size }), resolveClassName(className, state))
       }
       {...props}
     />
   )
 }
 
-const comboboxInputVariants = cva(
-  [
-    'w-0 min-w-0 flex-1 appearance-none border-0 bg-transparent px-1 text-components-input-text-filled caret-primary-600 outline-hidden',
-    'placeholder:text-components-input-text-placeholder',
-    'disabled:cursor-not-allowed disabled:text-components-input-text-filled-disabled disabled:placeholder:text-components-input-text-disabled',
-    'enabled:data-readonly:cursor-default',
-  ],
-  {
-    variants: {
-      // Vertical padding fills the group's min height exactly, so the group never grows past it.
-      /**
-       * The vertical padding and type scale of the input.
-       * Match the size of the surrounding input group.
-       * @default 'md'
-       */
-      size: {
-        sm: 'py-0.75 system-xs-regular',
-        md: 'py-1.75 system-sm-regular',
-        lg: 'py-1.75 system-md-regular',
-      },
-    },
-    defaultVariants: {
-      size: 'md',
-    },
-  },
-)
+const comboboxControlDisabledClassName =
+  'group-data-disabled/combobox:cursor-not-allowed group-data-disabled/combobox:hover:bg-transparent group-data-disabled/combobox:focus-visible:bg-transparent'
 
-type ComboboxInputProps = Omit<BaseCombobox.Input.Props, 'size'> &
-  NonNullableVariantProps<typeof comboboxInputVariants>
-
-function ComboboxInput({
-  className,
-  size = 'md',
-  autoComplete = 'off',
-  ...props
-}: ComboboxInputProps) {
-  return (
-    <BaseCombobox.Input
-      autoComplete={autoComplete}
-      className={(state) => cn(comboboxInputVariants({ size }), resolveClassName(className, state))}
-      {...props}
-    />
-  )
-}
-
-const comboboxControlVariants = cva(
-  [
-    'flex shrink-0 touch-manipulation items-center justify-center rounded-md text-text-tertiary',
-    'hover:bg-components-input-bg-hover hover:text-text-secondary focus-visible:bg-components-input-bg-hover focus-visible:text-text-secondary',
-    insetFocusRingClassName,
-    'disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-tertiary disabled:focus-visible:bg-transparent',
-    'group-data-disabled/combobox:cursor-not-allowed group-data-disabled/combobox:hover:bg-transparent group-data-disabled/combobox:focus-visible:bg-transparent',
-    'data-readonly:not-data-disabled:cursor-default data-readonly:not-data-disabled:hover:bg-transparent data-readonly:not-data-disabled:hover:text-text-tertiary',
-  ],
-  {
-    variants: {
-      /**
-       * The size of the button.
-       * Match the size of the surrounding input group.
-       * @default 'md'
-       */
-      size: {
-        sm: 'size-4',
-        md: 'size-5',
-        lg: 'size-5',
-      },
-    },
-    defaultVariants: {
-      size: 'md',
-    },
-  },
-)
-
-type ComboboxClearProps = BaseCombobox.Clear.Props &
-  NonNullableVariantProps<typeof comboboxControlVariants>
+type ComboboxClearProps = BaseCombobox.Clear.Props
 
 // Same look as `MenuClear`; change both together.
-function ComboboxClear({ className, children, size = 'md', ...props }: ComboboxClearProps) {
+function ComboboxClear({ className, children, ...props }: ComboboxClearProps) {
+  const size = React.use(ComboboxInputGroupSizeContext)
   return (
     <BaseCombobox.Clear
       aria-label={props['aria-label'] ?? (props['aria-labelledby'] ? undefined : 'Clear combobox')}
       className={(state) =>
         cn(
-          comboboxControlVariants({ size }),
+          textControlGroupControlVariants({ size }),
+          comboboxControlDisabledClassName,
           'group-data-readonly/combobox:hidden data-ending-style:opacity-0 data-starting-style:opacity-0',
           resolveClassName(className, state),
         )
@@ -277,22 +229,21 @@ function ComboboxClear({ className, children, size = 'md', ...props }: ComboboxC
   )
 }
 
-type ComboboxInputTriggerProps = BaseCombobox.Trigger.Props &
-  NonNullableVariantProps<typeof comboboxControlVariants>
+type ComboboxInputTriggerProps = BaseCombobox.Trigger.Props
 
-function ComboboxInputTrigger({
-  className,
-  children,
-  size = 'md',
-  ...props
-}: ComboboxInputTriggerProps) {
+function ComboboxInputTrigger({ className, children, ...props }: ComboboxInputTriggerProps) {
+  const size = React.use(ComboboxInputGroupSizeContext)
   return (
     <BaseCombobox.Trigger
       aria-label={
         props['aria-label'] ?? (props['aria-labelledby'] ? undefined : 'Open combobox options')
       }
       className={(state) =>
-        cn(comboboxControlVariants({ size }), resolveClassName(className, state))
+        cn(
+          textControlGroupControlVariants({ size }),
+          comboboxControlDisabledClassName,
+          resolveClassName(className, state),
+        )
       }
       {...props}
     >

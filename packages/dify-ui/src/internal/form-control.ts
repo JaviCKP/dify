@@ -1,3 +1,6 @@
+import { cva } from 'class-variance-authority'
+import { insetFocusRingClassName } from './focus'
+
 // Some labels render as divs, which do not get the native label's default arrow cursor.
 export const formLabelClassName =
   'w-fit cursor-default py-1 text-text-secondary system-sm-medium data-disabled:cursor-not-allowed'
@@ -38,3 +41,58 @@ export const textControlGroupInputClassName = [
   'read-only:cursor-default',
   'disabled:cursor-not-allowed disabled:text-components-input-text-filled-disabled',
 ]
+
+// Shared size scale for compound input groups with inline controls (Combobox, Autocomplete).
+export const textControlGroupSizeClassNames = {
+  sm: 'min-h-6 rounded-md px-1',
+  md: 'min-h-8 rounded-lg px-2',
+  lg: 'min-h-9 rounded-[10px] px-3',
+}
+
+export type TextControlGroupSize = keyof typeof textControlGroupSizeClassNames
+
+// Shared input variants inside `ComboboxInputGroup` and `AutocompleteInputGroup`.
+// Vertical padding fills the group's min height exactly, so the group never grows past it.
+export const textControlGroupInputVariants = cva(
+  [
+    'w-0 min-w-0 flex-1 appearance-none border-0 bg-transparent px-1 text-components-input-text-filled caret-primary-600 outline-hidden',
+    'placeholder:text-components-input-text-placeholder',
+    'disabled:cursor-not-allowed disabled:text-components-input-text-filled-disabled disabled:placeholder:text-components-input-text-disabled',
+    'enabled:data-readonly:cursor-default',
+  ],
+  {
+    variants: {
+      size: {
+        sm: 'py-0.75 system-xs-regular',
+        md: 'py-1.75 system-sm-regular',
+        lg: 'py-1.75 system-md-regular',
+      } satisfies Record<TextControlGroupSize, string>,
+    },
+    defaultVariants: {
+      size: 'md',
+    },
+  },
+)
+
+// Shared inline control button variants inside `ComboboxInputGroup` and `AutocompleteInputGroup`.
+export const textControlGroupControlVariants = cva(
+  [
+    'flex shrink-0 touch-manipulation items-center justify-center rounded-md text-text-tertiary',
+    'hover:bg-components-input-bg-hover hover:text-text-secondary focus-visible:bg-components-input-bg-hover focus-visible:text-text-secondary',
+    insetFocusRingClassName,
+    'disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-tertiary disabled:focus-visible:bg-transparent',
+    'data-readonly:not-data-disabled:cursor-default data-readonly:not-data-disabled:hover:bg-transparent data-readonly:not-data-disabled:hover:text-text-tertiary',
+  ],
+  {
+    variants: {
+      size: {
+        sm: 'size-4',
+        md: 'size-5',
+        lg: 'size-5',
+      } satisfies Record<TextControlGroupSize, string>,
+    },
+    defaultVariants: {
+      size: 'md',
+    },
+  },
+)
